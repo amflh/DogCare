@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Psia Przygoda",
-  "short_name": "Psia Przygoda",
-  "description": "Zaopiekuj się swoim pieskiem.",
+  "name": "DogCare",
+  "short_name": "DogCare",
+  "description": "Zaopiekuj się swoimi pieskami w DogCare.",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",
