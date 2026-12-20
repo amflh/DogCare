@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "Psia Przygoda",
+  "short_name": "Psia Przygoda",
+  "description": "Zaopiekuj się swoim pieskiem.",
+  "lang": "pl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5eddf",
+  "theme_color": "#f5eddf",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
