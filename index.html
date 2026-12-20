@@ -55,7 +55,6 @@ if(type==="groom"){change("clean",35);change("joy",5);reward(5);d.bond=Math.min(
 if(type==="rest"){change("energy",35);toast("Czas na regenerację.")}
 save();render()}
 $("actions").addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b)act(b.dataset.act)});
-$("tabs").addEventListener("click",e=>{});
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab))});
 $("foods").addEventListener("click",e=>{const b=e.target.closest("[data-buy]");if(!b)return;const f=foods.find(x=>x.id===b.dataset.buy);if(state.coins<f.cost){toast("Za mało monet.");return}state.coins-=f.cost;state.inventory[f.id]=(state.inventory[f.id]||0)+1;save();render();toast("Kupiono: "+f.name)});
 $("dogList").addEventListener("click",e=>{const b=e.target.closest("[data-switch]");if(!b)return;state.active=Number(b.dataset.switch)||b.dataset.switch;save();render()});
