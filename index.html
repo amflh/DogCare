@@ -177,7 +177,7 @@ dogSvg=function(b,mood,body=50){
 // zachowaj dotychczasowe zapisy i dopisz domyślną wartość budowy ciała
 game.dogs.forEach(d=>{if(typeof d.body!=="number")d.body=50});
 const previousRender=render;
-render=function(){previousRender();const d=current();if($("bodySlider")){$("bodySlider").value=d?d.body:50;$("bodyLabel").textContent=!d?"—":d.body<30?"Szczupła":d.body>70?"Masywna":"Średnia";}};
+render=function(){previousRender();const d=current();if($("bodySlider")){$("bodySlider").value=d?d.body:50;$("bodyLabel").textContent=!d?"—":d.body<30?"Szczupła":d.body>70?"Masywna":"Średnia";if(d)$("dogArt").innerHTML=dogSvg(breeds.find(b=>b.name===d.breed)||breeds[0],moodOf(d),d.body);}};
 $("bodySlider").addEventListener("input",e=>{const d=current();if(!d)return;d.body=Number(e.target.value);$("bodyLabel").textContent=d.body<30?"Szczupła":d.body>70?"Masywna":"Średnia";$("dogArt").innerHTML=dogSvg(breeds.find(b=>b.name===d.breed)||breeds[0],moodOf(d),d.body);save()});
 $("resetGame").addEventListener("click",()=>{if(!confirm("Na pewno zresetować całą grę? Usunięte zostaną wszystkie psy, monety i postępy."))return;localStorage.removeItem("dogcare-v3");localStorage.removeItem("psia-przygoda-v2");game={coins:120,inventory:{junior:3,chicken:2,beef:1,salmon:1,treat:3},dogs:[],active:null,last:Date.now(),speed:1,critical:0,settings:{theme:"system",accent:"green"}};save();render();openChooser();notify("Zapis gry wyczyszczony. Zacznij nową przygodę! 🐾")});
 
