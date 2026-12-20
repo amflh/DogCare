@@ -153,6 +153,27 @@ body[data-theme="dark"] .mini-dog,body[data-theme="dark"] .foodpic{background:#2
 body[data-theme="dark"] .action,body[data-theme="dark"] .secondary,body[data-theme="dark"] .speed,body[data-theme="dark"] .field input,body[data-theme="dark"] .field select{background:#222!important;color:#f5f5f5!important;border-color:#444!important}
 body[data-theme="dark"] .track{background:#333!important}
 body[data-theme="dark"] .mood{background:var(--accent-soft)!important;color:var(--accent)!important}
+
+/* Stabilny ekran adopcji: lista przewijana, przycisk zawsze w zasięgu */
+#chooseModal{align-items:center;padding:10px}
+#chooseModal .modalbox{width:min(620px,100%);max-height:calc(100dvh - 20px);height:auto;display:flex;flex-direction:column;gap:7px;overflow:hidden;padding:15px;border-radius:18px;box-shadow:0 12px 40px #0003}
+#chooseModal .modalbox h1{font-size:clamp(19px,5vw,25px);line-height:1.15;margin:0}
+#chooseModal .modalbox>p{font-size:12px;margin:0 0 3px}
+#chooseModal .breedgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-y:auto;overscroll-behavior:contain;min-height:90px;max-height:min(43dvh,350px);padding:3px 4px 5px}
+#chooseModal .breedcard{min-width:0;padding:8px;border-radius:12px;box-shadow:none}
+#chooseModal .breedcard svg{display:block;width:100%;height:74px;object-fit:contain}
+#chooseModal .breedcard h3{font-size:12px;line-height:1.2;margin:3px 0}
+#chooseModal .breedcard p{font-size:10px;margin:0}
+#chooseModal .field{margin:2px 0;gap:4px;font-size:12px}
+#chooseModal .field input{padding:10px;font-size:14px}
+#chooseModal #confirmDog{flex:0 0 auto;width:100%;min-height:46px;padding:10px 12px;font-size:14px;border-radius:12px}
+#chooseModal .modalbox{scrollbar-width:thin}
+#chooseModal .breedgrid::-webkit-scrollbar{width:4px}
+#chooseModal .breedgrid::-webkit-scrollbar-thumb{background:var(--accent);border-radius:8px}
+@media(max-height:700px){#chooseModal .breedgrid{max-height:34dvh}#chooseModal .breedcard svg{height:58px}#chooseModal .modalbox{padding:11px;gap:5px}}
+#speed{min-width:180px;min-height:42px;appearance:auto;touch-action:manipulation;pointer-events:auto;position:relative;z-index:2}
+body[data-theme="dark"] #chooseModal .breedcard{background:#222!important;border-color:#444!important}
+body[data-theme="dark"] #chooseModal .breedcard.selected{background:var(--accent-soft)!important;border-color:var(--accent)!important}
 </style></head>
 <body><main class="app">
 <header class="top"><div class="logo"><span class="logo-mark">DC</span> DogCare</div><div class="coins">Monety <b id="coins">120</b></div></header>
@@ -177,8 +198,8 @@ body[data-theme="dark"] .mood{background:var(--accent-soft)!important;color:var(
 const breeds=[
 {name:"Kundelek",size:"średni",coat:"#c78d59",secondary:"#f5ead9",ear:"flop",pattern:"patch",cost:0},
 {name:"Corgi",size:"mały",coat:"#d68d4f",secondary:"#fff0dc",ear:"point",pattern:"corgi",cost:100},
-{name:"Labrador",size:"duży",coat:"#d9ad68",secondary:"#f4e3c9",ear:"flop",pattern:"blaze",cost:90},
-{name:"Golden retriever",size:"duży",coat:"#e5b75e",secondary:"#fff0d9",ear:"flop",pattern:"blaze",cost:110},
+{name:"Labrador",size:"duży",coat:"#bd874b",secondary:"#ead2b1",ear:"flop",pattern:"labrador",cost:90},
+{name:"Golden retriever",size:"duży",coat:"#d99b42",secondary:"#fff0d9",ear:"long",pattern:"golden",cost:110},
 {name:"Buldog francuski",size:"mały",coat:"#55565b",secondary:"#f8eee0",ear:"bat",pattern:"mask",cost:130},
 {name:"Mops",size:"mały",coat:"#c9a47d",secondary:"#3d3836",ear:"rose",pattern:"pug",cost:100},
 {name:"Szpic miniaturowy",size:"mały",coat:"#e7c98d",secondary:"#fff3d9",ear:"point",pattern:"fluff",cost:140},
@@ -192,7 +213,8 @@ const breeds=[
 {name:"Owczarek niemiecki",size:"duży",coat:"#383638",secondary:"#cf8a4c",ear:"point",pattern:"shepherd",cost:130},
 {name:"Border collie",size:"średni",coat:"#292a2d",secondary:"#fff",ear:"flop",pattern:"collie",cost:150},
 {name:"Maltańczyk",size:"mały",coat:"#f1eadb",secondary:"#fff",ear:"flop",pattern:"fluff",cost:130},
-{name:"Shiba inu",size:"średni",coat:"#d98d48",secondary:"#fff0dc",ear:"point",pattern:"shiba",cost:120}
+{name:"Shiba inu",size:"średni",coat:"#d98d48",secondary:"#fff0dc",ear:"point",pattern:"shiba",cost:120},
+{name:"Yorkshire terrier",size:"mały",coat:"#50545a",secondary:"#bd8050",ear:"point",pattern:"yorkie",cost:140}
 ];
 const foods=[
 {id:"junior",name:"Łapka Junior",desc:"Delikatne chrupki dla młodych piesków.",type:"Sucha karma",effect:32,cost:18,color:"#e5b85f",shape:"bag"},
@@ -236,11 +258,36 @@ function current(){return game.dogs.find(d=>d.id===game.active)||game.dogs[0]}
 function moodOf(d){if(!d)return"happy";let vals=Object.values(d.needs);if(d.needs.food<20||d.needs.water<20||d.needs.joy<15)return"angry";if(vals.some(v=>v<38))return"sad";return"happy"}
 function moodText(d){let m=moodOf(d);return m==="happy"?"🥰 Szczęśliwy i merda ogonkiem!":m==="sad"?"🥺 Smutny… potrzebuje opieki":"😠 Warczy i jest niezadowolony!"}
 function notify(s){let t=$("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
-function save(){localStorage.setItem("dogcare-v3",JSON.stringify(game))}
-function load(){try{let x=JSON.parse(localStorage.getItem("dogcare-v3"))||JSON.parse(localStorage.getItem("psia-przygoda-v2"));if(x&&Array.isArray(x.dogs))game=Object.assign(game,x);game.settings=Object.assign({theme:"system",accent:"blue",vibration:true},game.settings||{})}catch(e){}}
+const SAVE_KEY="dogcare-save-v4";
+function save(){
+ try{game.updatedAt=Date.now();localStorage.setItem(SAVE_KEY,JSON.stringify(game));}
+ catch(e){try{localStorage.setItem("dogcare-v3",JSON.stringify(game));notify("Nie udało się zapisać nowego pliku. Zachowano starszy zapis.");}catch(_){notify("Pamięć aplikacji jest niedostępna — zapis nie powiódł się.");}}
+}
+function load(){
+ try{
+  let raw=localStorage.getItem(SAVE_KEY);
+  if(!raw)raw=localStorage.getItem("dogcare-v3");
+  if(!raw)raw=localStorage.getItem("psia-przygoda-v2");
+  if(raw){
+   const x=JSON.parse(raw);
+   if(x&&Array.isArray(x.dogs)){
+    game=Object.assign(game,x);
+    game.inventory=Object.assign({junior:3,chicken:2,beef:1,salmon:1,treat:3},x.inventory||{});
+    game.dogs=game.dogs.filter(d=>d&&typeof d==="object").map((d,i)=>({
+     ...d,id:d.id??(Date.now()+i),needs:Object.assign({food:85,water:85,joy:90,clean:90,energy:90},d.needs||{}),body:Number.isFinite(Number(d.body))?Number(d.body):50
+    }));
+    if(!game.dogs.some(d=>d.id===game.active))game.active=game.dogs[0]?.id??null;
+    game.hasStarted=Boolean(x.hasStarted||game.dogs.length);
+    game.speed=[1,2,6,12,24].includes(Number(x.speed))?Number(x.speed):1;
+    game.last=Number.isFinite(Number(x.last))?Number(x.last):Date.now();
+   }
+  }
+  game.settings=Object.assign({theme:"system",accent:"blue",vibration:true},game.settings||{});
+ }catch(e){notify("Nie udało się odczytać zapisu. Sprawdź pamięć aplikacji.");}
+}
 function stat(k,n,ic,v){return '<div><div class="stathead"><span>'+ic+' '+n+'</span><b>'+Math.round(v)+'%</b></div><div class="track"><div class="fill '+(v<30?"low":"")+'" style="width:'+v+'%"></div></div></div>'}
 function applyTheme(){const mode=game.settings?.theme||"system";const dark=mode==="dark"||(mode==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.body.dataset.theme=dark?"dark":"light";document.body.dataset.accent=game.settings?.accent||"blue";const accents={blue:"#397fbd",green:"#478b62",purple:"#8762bf",pink:"#c45f8b",orange:"#c77a32",red:"#c94d4d",teal:"#268c8c"};const ac=accents[game.settings?.accent||"blue"]||accents.blue;document.documentElement.style.setProperty("--accent",ac);document.documentElement.style.setProperty("--accent-soft",ac+"1a");$("themeMode").value=mode;$("accentColor").value=game.settings?.accent||"blue";if($("vibrationToggle"))$("vibrationToggle").checked=game.settings?.vibration!==false;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=dark?"#111111":"#ffffff"}
-function render(){let d=current();if(!document.body.dataset.activeTab)document.body.dataset.activeTab="home";$("coins").textContent=game.coins;$("dogArt").innerHTML=d?dogSvg(breeds.find(b=>b.name===d.breed)||breeds[0],moodOf(d),d.body):"🐾";$("miniDog").innerHTML=d?dogSvg(breeds.find(b=>b.name===d.breed)||breeds[0],moodOf(d),d.body):"🐾";$("miniName").textContent=d?d.name:"Brak wybranego psa";$("miniBreed").textContent=d?d.breed:"Wybierz pupila w zakładce Moje psy";$("miniMood").textContent=d?moodText(d):"—";$("dogName").textContent=d?d.name:"Wybierz pieska";$("shortName").textContent=d?d.name:"Twój pies";$("mood").textContent=d?moodText(d):"Czeka na Ciebie!";$("statusText").textContent=!d?"Adoptuj pierwszego pieska, aby rozpocząć przygodę.":moodOf(d)==="happy"?"Ale z niego szczęściarz! Dobrze się nim opiekujesz.":moodOf(d)==="sad"?"Twój piesek potrzebuje teraz Twojej uwagi.": "Piesek jest bardzo niezadowolony. Zadbaj o jego potrzeby.";
+function render(){let d=current();if($("speed"))$("speed").value=String(game.speed||1);if(!document.body.dataset.activeTab)document.body.dataset.activeTab="home";$("coins").textContent=game.coins;$("dogArt").innerHTML=d?dogSvg(breeds.find(b=>b.name===d.breed)||breeds[0],moodOf(d),d.body):"🐾";$("miniDog").innerHTML=d?dogSvg(breeds.find(b=>b.name===d.breed)||breeds[0],moodOf(d),d.body):"🐾";$("miniName").textContent=d?d.name:"Brak wybranego psa";$("miniBreed").textContent=d?d.breed:"Wybierz pupila w zakładce Moje psy";$("miniMood").textContent=d?moodText(d):"—";$("dogName").textContent=d?d.name:"Wybierz pieska";$("shortName").textContent=d?d.name:"Twój pies";$("mood").textContent=d?moodText(d):"Czeka na Ciebie!";$("statusText").textContent=!d?"Adoptuj pierwszego pieska, aby rozpocząć przygodę.":moodOf(d)==="happy"?"Ale z niego szczęściarz! Dobrze się nim opiekujesz.":moodOf(d)==="sad"?"Twój piesek potrzebuje teraz Twojej uwagi.": "Piesek jest bardzo niezadowolony. Zadbaj o jego potrzeby.";
 $("stats").innerHTML=d?stat("food","Najedzenie","🥣",d.needs.food)+stat("water","Woda","💧",d.needs.water)+stat("joy","Radość","💚",d.needs.joy)+stat("clean","Czystość","🫧",d.needs.clean)+stat("energy","Energia","⚡",d.needs.energy):"";if($("healthStats"))$("healthStats").innerHTML=$("stats").innerHTML;
 $("foods").innerHTML=foods.map(f=>'<article class="food"><div class="foodpic">'+foodSvg(f)+'</div><h3>'+f.name+'</h3><p>'+f.desc+'<br>'+f.type+' · +'+f.effect+'% najedzenia</p><div class="foodfoot"><span>Masz: <b>'+ (game.inventory[f.id]||0)+'</b></span><span class="price">🪙 '+f.cost+'</span><button class="buy" data-buy="'+f.id+'">Kup</button></div></article>').join("");
 $("dogList").innerHTML=game.dogs.length?game.dogs.map(x=>'<article class="dogcard"><div style="width:100%;height:105px">'+dogSvg(breeds.find(b=>b.name===x.breed)||breeds[0],moodOf(x))+'</div><h3>'+x.name+'</h3><p>'+x.breed+' · '+moodText(x)+'</p><button class="'+(x.id===game.active?"primary":"secondary")+'" data-switch="'+x.id+'">'+(x.id===game.active?"Twój aktywny pies":"Wybierz pieska")+'</button></article>').join(""):'<div class="empty">Jeszcze nie masz pieska. Czeka na Ciebie ktoś wyjątkowy!</div>';
@@ -254,14 +301,14 @@ if(a==="rest"){d.needs.energy=Math.min(100,d.needs.energy+40);notify("Miłej drz
 save();render();if(a==="play"||a==="walk"){$("dogArt").classList.add("is-bouncy","is-excited");setTimeout(()=>$("dogArt").classList.remove("is-bouncy","is-excited"),1100)}}
 function showTab(id){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===id));document.body.dataset.activeTab=id;window.scrollTo({top:0,behavior:"smooth"})}
 function openChooser(){selected=breeds[0];$("breedChoices").innerHTML=breeds.map((b,i)=>'<div class="breedcard '+(i===0?"selected":"")+'" data-breed="'+b.name+'">'+dogSvg(b,"happy")+'<h3>'+b.name+'</h3><p>'+b.size+' pies</p></div>').join("");$("dogInput").value="";$("chooseModal").classList.remove("hidden")}
-function adopt(){let b=selected;if(b.cost>game.coins){notify("Za mało monet na adopcję.");return}game.coins-=b.cost;let name=$("dogInput").value.trim()||b.name;let d={id:Date.now()+Math.floor(Math.random()*999),name:name,breed:b.name,needs:{food:85,water:85,joy:90,clean:90,energy:90},bond:0,critical:0};game.dogs.push(d);game.active=d.id;$("chooseModal").classList.add("hidden");save();render();notify("Witaj w domu, "+name+"! 🐾")}
+function adopt(){let b=selected;if(b.cost>game.coins){notify("Za mało monet na adopcję.");return}game.coins-=b.cost;let name=$("dogInput").value.trim()||b.name;let d={id:Date.now()+Math.floor(Math.random()*999),name:name,breed:b.name,body:50,needs:{food:85,water:85,joy:90,clean:90,energy:90},bond:0,critical:0};game.dogs.push(d);game.active=d.id;game.hasStarted=true;$("chooseModal").classList.add("hidden");save();render();notify("Witaj w domu, "+name+"! 🐾")}
 function advance(){let now=Date.now(),hours=(now-game.last)/3600000*(game.speed||1);if(hours<=0)return;game.last=now;game.dogs.forEach(d=>{d.needs.food=Math.max(0,d.needs.food-hours*1.7);d.needs.water=Math.max(0,d.needs.water-hours*2);d.needs.joy=Math.max(0,d.needs.joy-hours*.8);d.needs.clean=Math.max(0,d.needs.clean-hours*.45);d.needs.energy=Math.min(100,d.needs.energy+hours*.55);if(d.needs.food<=0&&d.needs.water<=0){d.critical=(d.critical||0)+hours}else{d.critical=0}});let lost=game.dogs.filter(d=>(d.critical||0)>=48);if(lost.length){lost.forEach(d=>{game.dogs=game.dogs.filter(x=>x.id!==d.id)});let name=lost[0].name;if(game.active===lost[0].id)game.active=game.dogs[0]?.id||null;game.pendingMemorial=name}save();render();if(game.pendingMemorial){$("memorialTitle").textContent=game.pendingMemorial+" odszedł za tęczowy most";$("memorialText").textContent="Przez długi czas zabrakło mu jedzenia i wody. To smutny koniec tej historii. Możesz pamiętać o swoim przyjacielu i rozpocząć nową opiekę."; $("memorial").classList.remove("hidden");game.pendingMemorial=null;save()}}
 document.querySelectorAll(".actions").forEach(panel=>panel.addEventListener("click",e=>{let b=e.target.closest("[data-action]");if(b)act(b.dataset.action)}));
 document.querySelector(".tabs").addEventListener("click",e=>{let b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
 $("foods").addEventListener("click",e=>{let b=e.target.closest("[data-buy]");if(!b)return;let f=foods.find(x=>x.id===b.dataset.buy);if(game.coins<f.cost){notify("Brakuje monet.");return}game.coins-=f.cost;game.inventory[f.id]=(game.inventory[f.id]||0)+1;save();render();notify("Kupiono: "+f.name+" 🥫")});
 $("dogList").addEventListener("click",e=>{let b=e.target.closest("[data-switch]");if(!b)return;game.active=Number(b.dataset.switch);save();render()});
 $("breedChoices").addEventListener("click",e=>{let c=e.target.closest("[data-breed]");if(!c)return;selected=breeds.find(b=>b.name===c.dataset.breed);document.querySelectorAll(".breedcard").forEach(x=>x.classList.toggle("selected",x===c))});
-$("confirmDog").addEventListener("click",adopt);$("newDog").addEventListener("click",openChooser);$("speed").addEventListener("change",e=>{advance();game.speed=Number(e.target.value);game.last=Date.now();save();notify("Tempo gry zmienione!")});
+$("confirmDog").addEventListener("click",adopt);$("newDog").addEventListener("click",openChooser);const changeSpeed=e=>{const next=Number(e.target.value);if(![1,2,6,12,24].includes(next))return;advance();game.speed=next;game.last=Date.now();save();$("speed").value=String(next);notify("Tempo gry zmienione na "+next+"×")};$("speed").addEventListener("change",changeSpeed);$("speed").addEventListener("input",changeSpeed);
 $("themeMode").addEventListener("change",e=>{game.settings.theme=e.target.value;save();applyTheme();notify("Motyw zmieniony")});$("vibrationToggle").addEventListener("change",e=>{game.settings.vibration=e.target.checked;save();notify(e.target.checked?"Wibracje włączone":"Wibracje wyłączone")});
 $("accentColor").addEventListener("change",e=>{game.settings.accent=e.target.value;save();applyTheme();notify("Kolor akcentu zmieniony!")});
 if(window.matchMedia){window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(game.settings.theme==="system")applyTheme()})}
@@ -274,7 +321,7 @@ dogSvg=function(b,mood,body=50){
  const raw=Number(body),v=Math.max(0,Math.min(100,Number.isFinite(raw)?raw:50));
  const scale=.86+v*.0028,coat=b.coat||"#a87950",light=b.secondary||"#eee7dd";
  const p=b.pattern||"blaze",ear=b.ear||"flop",ink="#242424";
- const half=42*scale, left=120-half, right=120+half;
+ const half=(p==="labrador"?48:p==="golden"?44:p==="yorkie"?35:42)*scale, left=120-half, right=120+half;
  let ears="";
  if(["point","big","bat"].includes(ear)){
    const wide=ear==="bat";
@@ -284,13 +331,16 @@ dogSvg=function(b,mood,body=50){
    if(ear==="long") ears='<path d="M82 75Q35 53 39 126Q42 164 83 145Q98 112 94 82M158 75Q205 53 201 126Q198 164 157 145Q142 112 146 82" fill="'+coat+'" stroke="'+ink+'" stroke-width="4" stroke-linejoin="round"/>';
  }
  const legs='<g stroke="'+ink+'" stroke-width="4" stroke-linejoin="round"><path d="M'+(120-half*.72)+' 198Q'+(120-half*.78)+' 231 '+(120-half*.76)+' 268Q'+(120-half*.75)+' 279 '+(120-half*.42)+' 279Q'+(120-half*.3)+' 278 '+(120-half*.34)+' 267L'+(120-half*.22)+' 211Z" fill="'+coat+'"/><path d="M'+(120+half*.22)+' 211L'+(120+half*.34)+' 267Q'+(120+half*.3)+' 278 '+(120+half*.42)+' 279Q'+(120+half*.75)+' 279 '+(120+half*.76)+' 268Q'+(120+half*.78)+' 231 '+(120+half*.72)+' 198Z" fill="'+coat+'"/><path d="M'+(120-half*.24)+' 205L'+(120-half*.2)+' 268Q'+(120-half*.19)+' 280 '+(120-5)+' 280L'+(120-1)+' 268L120 210Z" fill="'+coat+'"/><path d="M120 210L'+(120+1)+' 268L'+(120+5)+' 280Q'+(120+half*.19)+' 280 '+(120+half*.2)+' 268L'+(120+half*.24)+' 205Z" fill="'+coat+'"/></g>';
- const torso='<g class="dog-body"><path d="M'+(120-half*.72)+' 132Q120 116 '+(120+half*.72)+' 132Q'+(120+half)+' 160 '+(120+half*.88)+' 207Q'+(120+half*.72)+' 238 120 242Q'+(120-half*.72)+' 238 '+(120-half*.88)+' 207Q'+(120-half)+' 160 '+(120-half*.72)+' 132Z" fill="'+coat+'" stroke="'+ink+'" stroke-width="4" stroke-linejoin="round"/><path d="M120 143Q'+(120+half*.35)+' 157 '+(120+half*.28)+' 201Q133 225 120 231Q107 225 '+(120-half*.28)+' 201Q'+(120-half*.35)+' 157 120 143Z" fill="'+((["doberman","shepherd"].includes(p))?"#bd8050":light)+'"/>'+(p==="aussie"||p==="patch"||p==="beagle"?'<path d="M'+(120-half*.8)+' 151Q'+(120-half*.35)+' 137 '+(120-half*.12)+' 164L'+(120-half*.25)+' 194L'+(120-half*.78)+' 189Z" fill="'+(p==="aussie"?"#34383d":light)+'"/>':'')+'</g>';
+ const torso='<g class="dog-body"><path d="M'+(120-half*.72)+' 132Q120 116 '+(120+half*.72)+' 132Q'+(120+half)+' 160 '+(120+half*.88)+' 207Q'+(120+half*.72)+' 238 120 242Q'+(120-half*.72)+' 238 '+(120-half*.88)+' 207Q'+(120-half)+' 160 '+(120-half*.72)+' 132Z" fill="'+coat+'" stroke="'+ink+'" stroke-width="4" stroke-linejoin="round"/><path d="M120 143Q'+(120+half*.35)+' 157 '+(120+half*.28)+' 201Q133 225 120 231Q107 225 '+(120-half*.28)+' 201Q'+(120-half*.35)+' 157 120 143Z" fill="'+((["doberman","shepherd","yorkie"].includes(p))?"#bd8050":light)+'"/>'+(p==="aussie"||p==="patch"||p==="beagle"?'<path d="M'+(120-half*.8)+' 151Q'+(120-half*.35)+' 137 '+(120-half*.12)+' 164L'+(120-half*.25)+' 194L'+(120-half*.78)+' 189Z" fill="'+(p==="aussie"?"#34383d":light)+'"/>':'')+'</g>';
  let head='M120 38Q153 34 169 66Q184 96 169 127Q153 151 120 151Q87 151 71 127Q56 96 71 66Q87 34 120 38Z';
  if(p==="fluff")head='M120 34Q139 22 150 42Q174 33 180 59Q199 75 183 97Q199 119 177 137Q158 158 137 145Q120 161 103 145Q82 158 63 137Q41 119 57 97Q41 75 60 59Q66 33 90 42Q101 22 120 34Z';
  let marks="";
  if(["blaze","corgi","shiba","husky","collie"].includes(p))marks+='<path d="M120 43Q103 62 108 99Q111 114 120 121Q129 114 132 99Q137 62 120 43Z" fill="'+light+'"/>';
  if(p==="husky")marks+='<path d="M76 84Q92 69 106 86L101 109L81 113ZM164 84Q148 69 134 86L139 109L159 113Z" fill="#505967"/>';
- if(p==="doberman"||p==="shepherd")marks+='<path d="M75 82Q91 70 106 86L100 103L78 105ZM165 82Q149 70 134 86L140 103L162 105Z" fill="#c98a55"/>';
+ if(p==="doberman"||p==="shepherd"||p==="yorkie")marks+='<path d="M75 82Q91 70 106 86L100 103L78 105ZM165 82Q149 70 134 86L140 103L162 105Z" fill="#c98a55"/>';
+ if(p==="golden")marks+='<path d="M75 115Q85 132 99 130M165 115Q155 132 141 130" fill="none" stroke="#f4d49b" stroke-width="8" stroke-linecap="round"/><path d="M89 151Q120 174 151 151" fill="none" stroke="#f4d49b" stroke-width="7" stroke-linecap="round"/>';
+ if(p==="labrador")marks+='<path d="M83 117Q120 139 157 117" fill="none" stroke="#e4c49b" stroke-width="5" stroke-linecap="round"/>';
+ if(p==="yorkie")marks+='<path d="M82 75Q94 62 108 81L101 106L80 108ZM158 75Q146 62 132 81L139 106L160 108Z" fill="#bd8050"/><path d="M88 118Q120 138 152 118Q145 145 120 148Q95 145 88 118Z" fill="#bd8050"/>';
  if(p==="patch"||p==="aussie"||p==="beagle")marks+='<path d="M75 75Q94 62 107 83L99 112L77 108Z" fill="'+(p==="aussie"?"#34383d":light)+'"/>';
  if(p==="mask"||p==="pug")marks+='<path d="M69 88Q84 69 104 86L120 103L136 86Q156 69 171 88L159 124Q140 140 120 128Q100 140 81 124Z" fill="'+(p==="pug"?"#51443e":"#353638")+'"/>';
  const muzzle=(p==="pug"?"#cbb09a":(p==="husky"||p==="collie"||p==="aussie"?"#f5f1e9":light));
@@ -305,8 +355,8 @@ game.dogs.forEach(d=>{if(typeof d.body!=="number")d.body=50});
 const previousRender=render;
 render=function(){previousRender();const d=current();if($("bodySlider")){$("bodySlider").value=d?d.body:50;$("bodyLabel").textContent=!d?"—":d.body<30?"Szczupła":d.body>70?"Bardziej masywna":"Średnia";if(d)$("dogArt").innerHTML=dogSvg(breeds.find(b=>b.name===d.breed)||breeds[0],moodOf(d),d.body);}};
 $("bodySlider").addEventListener("input",e=>{const d=current();if(!d)return;d.body=Number(e.target.value);$("bodyLabel").textContent=d.body<30?"Szczupła":d.body>70?"Bardziej masywna":"Średnia";$("dogArt").innerHTML=dogSvg(breeds.find(b=>b.name===d.breed)||breeds[0],moodOf(d),d.body);$("miniDog").innerHTML=dogSvg(breeds.find(b=>b.name===d.breed)||breeds[0],moodOf(d),d.body);save()});
-$("resetGame").addEventListener("click",()=>{if(!confirm("Na pewno zresetować całą grę? Usunięte zostaną wszystkie psy, monety i postępy."))return;localStorage.removeItem("dogcare-v3");localStorage.removeItem("psia-przygoda-v2");game={coins:120,inventory:{junior:3,chicken:2,beef:1,salmon:1,treat:3},dogs:[],active:null,last:Date.now(),speed:1,critical:0,settings:{theme:"system",accent:"blue",vibration:true}};save();render();openChooser();notify("Zapis gry wyczyszczony. Zacznij nową przygodę! 🐾")});
+$("resetGame").addEventListener("click",()=>{if(!confirm("Na pewno zresetować całą grę? Usunięte zostaną wszystkie psy, monety i postępy."))return;localStorage.removeItem(SAVE_KEY);localStorage.removeItem("dogcare-v3");localStorage.removeItem("psia-przygoda-v2");game={coins:120,inventory:{junior:3,chicken:2,beef:1,salmon:1,treat:3},dogs:[],active:null,last:Date.now(),speed:1,critical:0,settings:{theme:"system",accent:"blue",vibration:true},hasStarted:false};save();render();openChooser();notify("Zapis gry wyczyszczony. Zacznij nową przygodę! 🐾")});
 
-load();game.dogs.forEach(d=>{if(typeof d.body!=="number")d.body=50});advance();render();document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&game.settings?.vibration!==false&&navigator.vibrate)navigator.vibrate(10)});if(!game.dogs.length)openChooser();setInterval(()=>{advance();render()},15000);
+load();game.dogs.forEach(d=>{if(typeof d.body!=="number")d.body=50});advance();render();document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&game.settings?.vibration!==false&&navigator.vibrate)navigator.vibrate(10)});if(!game.dogs.length&&!game.hasStarted)openChooser();setInterval(()=>{advance();render()},15000);
 if("serviceWorker" in navigator && location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
 </script></body></html>
