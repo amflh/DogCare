@@ -51,11 +51,11 @@ button:active{transform:translateY(2px) scale(.97)!important}
 .action,.buy,.primary,.secondary,.tab{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
 .action:active,.buy:active,.primary:active,.secondary:active{filter:brightness(.96)}
 .dogart svg{width:100%;height:100%;overflow:visible}
-.dogart .wag-tail{transform-box:fill-box;transform-origin:12% 78%;animation:tailWag 1.15s ease-in-out infinite alternate}
+.dogart .wag-tail{display:none}
 .dogart .dog-body{transform-box:fill-box;transform-origin:center;animation:dogBreath 3.2s ease-in-out infinite}
 .dogart .dog-blink{transform-box:fill-box;transform-origin:center;animation:dogBlink 5.2s infinite}
 .dogart.is-bouncy .dog-body{animation:dogBounce .48s ease-in-out 2}
-.dogart.is-excited .wag-tail{animation-duration:.25s}
+.dogart.is-excited .wag-tail{display:none}
 @keyframes tailWag{from{transform:rotate(-13deg)}to{transform:rotate(15deg)}}
 @keyframes dogBreath{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-2px) scaleY(1.012)}}
 @keyframes dogBlink{0%,45%,48%,100%{transform:scaleY(1)}46%,47%{transform:scaleY(.08)}}
@@ -179,6 +179,7 @@ $("memorialOk").addEventListener("click",()=>{$("memorial").classList.add("hidde
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("installBtn").textContent="⬇ Zainstaluj aplikację"});
 $("installBtn").addEventListener("click",async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}else{showTab("settings");notify("W Chrome wybierz ⋮ → Zainstaluj aplikację.")}});
 
+// --- Spokojniejsza sylwetka psa bez ogona ---
 // --- Aktualizacja wyglądu psów: pełna, stojąca sylwetka ---
 dogSvg=function(b,mood,body=50){
  const v=Math.max(0,Math.min(100,Number(body)||50)),w=74+(v-50)*.34,coat=b.coat||"#c78d59",light=b.secondary||"#f5ead9",p=b.pattern||"blaze",ear=b.ear||"flop";
@@ -187,7 +188,7 @@ dogSvg=function(b,mood,body=50){
  ? '<path d="M78 83Q53 49 61 12Q64 0 76 16L103 69M137 69L164 16Q176 0 179 12Q187 49 162 83Z" fill="'+coat+'" stroke="'+dark+'" stroke-width="4" stroke-linejoin="round"/><path d="M69 40L70 19L91 70M149 70L170 19L171 40" fill="#d99a83" opacity=".85"/>'
  : '<path d="M78 76Q30 42 34 104Q35 145 82 128Q93 105 88 82M162 76Q210 42 206 104Q205 145 158 128Q147 105 152 82" fill="'+coat+'" stroke="'+dark+'" stroke-width="4" stroke-linejoin="round"/>';
  if(ear==="long") ears='<path d="M78 78Q20 57 30 130Q35 166 82 140Q94 105 88 82M162 78Q220 57 210 130Q205 166 158 140Q146 105 152 82" fill="'+coat+'" stroke="'+dark+'" stroke-width="4"/>';
- let tail='<g class="wag-tail"><path d="M'+(120+w*.72)+' 183Q'+(208+w*.12)+' 183 204 143Q207 126 194 122" fill="none" stroke="'+dark+'" stroke-width="19" stroke-linecap="round"/><path d="M'+(120+w*.72)+' 183Q'+(208+w*.12)+' 183 204 143Q207 126 194 122" fill="none" stroke="'+coat+'" stroke-width="13" stroke-linecap="round"/></g>';
+ let tail="";
  const torso='<g class="dog-body"><path d="M'+(120-w*.48)+' 143 Q120 128 '+(120+w*.48)+' 143 Q'+(120+w*.62)+' 175 '+(120+w*.5)+' 226 Q120 248 '+(120-w*.5)+' 226 Q'+(120-w*.62)+' 175 '+(120-w*.48)+' 143Z" fill="'+coat+'" stroke="'+dark+'" stroke-width="4"/><path d="M120 151Q'+(120+w*.26)+' 159 '+(120+w*.2)+' 204Q131 226 120 231Q109 226 '+(120-w*.2)+' 204Q'+(120-w*.26)+' 159 120 151Z" fill="'+belly+'" opacity=".98"/>'+(p==="doberman"||p==="shepherd"?'<path d="M'+(120-w*.43)+' 159l24 2-5 27-21-5ZM'+(120+w*.2)+' 161l24-2 2 24-21 5Z" fill="#d18a4d"/>':'')+(p==="aussie"||p==="patch"||p==="beagle"?'<path d="M'+(120-w*.42)+' 154q18-15 33 4l-7 28-25-4Z" fill="'+(p==="aussie"?"#343b45":light)+'"/>':'')+'</g>';
  const legs='<g stroke="'+dark+'" stroke-width="4" stroke-linejoin="round"><path d="M'+(120-w*.43)+' 205Q'+(120-w*.48)+' 233 '+(120-w*.48)+' 266Q'+(120-w*.48)+' 276 '+(120-w*.22)+' 276L'+(120-w*.18)+' 266L'+(120-w*.18)+' 211Z" fill="'+coat+'"/><path d="M'+(120+w*.18)+' 211L'+(120+w*.18)+' 266L'+(120+w*.22)+' 276Q'+(120+w*.48)+' 276 '+(120+w*.48)+' 266Q'+(120+w*.48)+' 233 '+(120+w*.43)+' 205Z" fill="'+coat+'"/><path d="M'+(120-w*.12)+' 211L'+(120-w*.13)+' 267Q'+(120-w*.14)+' 278 '+(120-w*.02)+' 278L120 267L120 207Z" fill="'+(p==="husky"||p==="collie"?light:coat)+'"/><path d="M120 207L120 267L'+(120+w*.02)+' 278Q'+(120+w*.14)+' 278 '+(120+w*.13)+' 267L'+(120+w*.12)+' 211Z" fill="'+(p==="husky"||p==="collie"?light:coat)+'"/></g>';
  let head='M120 42Q155 38 171 72Q186 109 165 139Q148 161 120 159Q92 161 75 139Q54 109 69 72Q85 38 120 42Z';
@@ -201,7 +202,7 @@ dogSvg=function(b,mood,body=50){
  const eyes=mood==="angry"?'<path d="M87 98l20 6m46-6l-20 6" stroke="'+dark+'" stroke-width="5" stroke-linecap="round"/>':'<g class="dog-blink"><ellipse cx="96" cy="99" rx="6.5" ry="8" fill="'+dark+'"/><ellipse cx="144" cy="99" rx="6.5" ry="8" fill="'+dark+'"/><circle cx="98" cy="96" r="2.5" fill="#fff"/><circle cx="146" cy="96" r="2.5" fill="#fff"/></g>';
  const muzzle=(p==="pug"?"#d5b9a2":(p==="husky"||p==="collie"||p==="aussie"?"#fff":light));
  const mouth=mood==="happy"?'<path d="M101 127Q120 143 139 127Q135 151 120 151Q105 151 101 127Z" fill="#e98791" stroke="'+dark+'" stroke-width="3"/><path d="M108 132Q120 139 132 132" fill="none" stroke="'+dark+'" stroke-width="2"/>':'<path d="M108 140Q120 132 132 140" fill="none" stroke="'+dark+'" stroke-width="3" stroke-linecap="round"/>';
- return '<svg viewBox="0 0 240 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pełna sylwetka psa rasy '+b.name+'"><ellipse cx="120" cy="282" rx="78" ry="6" fill="'+dark+'" opacity=".14"/>'+tail+legs+torso+ears+'<path d="'+head+'" fill="'+coat+'" stroke="'+dark+'" stroke-width="4" stroke-linejoin="round"/>'+marks+'<path d="M80 119Q92 108 108 118Q120 126 132 118Q148 108 160 119Q155 151 120 158Q85 151 80 119Z" fill="'+muzzle+'" stroke="'+dark+'" stroke-width="3"/>'+eyes+'<ellipse cx="120" cy="121" rx="13" ry="9" fill="'+dark+'"/><ellipse cx="116" cy="118" rx="3.5" ry="2" fill="#fff" opacity=".8"/>'+mouth+'<path d="M88 137q-8 5-13 0m90 0q8 5 13 0" fill="none" stroke="#c98e75" stroke-width="3" stroke-linecap="round"/></svg>';
+ return '<svg viewBox="0 0 240 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pełna sylwetka psa rasy '+b.name+'"><ellipse cx="120" cy="282" rx="78" ry="6" fill="'+dark+'" opacity=".14"/>'+tail+legs+torso+ears+'<path d="'+head+'" fill="'+coat+'" stroke="'+dark+'" stroke-width="4" stroke-linejoin="round"/>'+marks+'<path d="M80 119Q92 108 108 118Q120 126 132 118Q148 108 160 119Q155 151 120 158Q85 151 80 119Z" fill="'+muzzle+'" stroke="'+dark+'" stroke-width="3"/>'+eyes+'<ellipse cx="120" cy="121" rx="13" ry="9" fill="'+dark+'"/><ellipse cx="116" cy="118" rx="3.5" ry="2" fill="#fff" opacity="0"/>'+mouth+'<path d="M88 137q-8 5-13 0m90 0q8 5 13 0" fill="none" stroke="#c98e75" stroke-width="3" stroke-linecap="round"/></svg>';
 };
 // zachowaj dotychczasowe zapisy i dopisz domyślną wartość budowy ciała
 game.dogs.forEach(d=>{if(typeof d.body!=="number")d.body=50});
