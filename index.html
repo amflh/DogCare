@@ -30,7 +30,24 @@
 <div class="toast" id="toast"></div>
 <script>
 const breeds=[
-{name:"Kundelek",size:"średni",coat:"#c78d59",ear:"flop",cost:0},{name:"Labrador",size:"duży",coat:"#d9ad68",ear:"flop",cost:90},{name:"Golden retriever",size:"duży",coat:"#e5b75e",ear:"flop",cost:110},{name:"Corgi",size:"mały",coat:"#d68d4f",ear:"point",cost:100},{name:"Shiba inu",size:"średni",coat:"#d98d48",ear:"point",cost:120},{name:"Pudel",size:"średni",coat:"#d8c6a9",ear:"flop",cost:110},{name:"Chihuahua",size:"mały",coat:"#b9825a",ear:"point",cost:80},{name:"Owczarek niemiecki",size:"duży",coat:"#9c704a",ear:"point",cost:130}
+{name:"Kundelek",size:"średni",coat:"#c78d59",secondary:"#f5ead9",ear:"flop",pattern:"patch",cost:0},
+{name:"Corgi",size:"mały",coat:"#d68d4f",secondary:"#fff0dc",ear:"point",pattern:"corgi",cost:100},
+{name:"Labrador",size:"duży",coat:"#d9ad68",secondary:"#f4e3c9",ear:"flop",pattern:"blaze",cost:90},
+{name:"Golden retriever",size:"duży",coat:"#e5b75e",secondary:"#fff0d9",ear:"flop",pattern:"blaze",cost:110},
+{name:"Buldog francuski",size:"mały",coat:"#55565b",secondary:"#f8eee0",ear:"bat",pattern:"mask",cost:130},
+{name:"Mops",size:"mały",coat:"#c9a47d",secondary:"#3d3836",ear:"rose",pattern:"pug",cost:100},
+{name:"Szpic miniaturowy",size:"mały",coat:"#e7c98d",secondary:"#fff3d9",ear:"point",pattern:"fluff",cost:140},
+{name:"Jamnik",size:"mały",coat:"#6b3424",secondary:"#e4b18a",ear:"long",pattern:"blaze",cost:100},
+{name:"Husky syberyjski",size:"duży",coat:"#aeb7c2",secondary:"#fff",ear:"point",pattern:"husky",cost:150},
+{name:"Beagle",size:"średni",coat:"#bd7947",secondary:"#fff0dc",ear:"long",pattern:"beagle",cost:120},
+{name:"Doberman",size:"duży",coat:"#292a2d",secondary:"#c77b43",ear:"point",pattern:"doberman",cost:150},
+{name:"Owczarek australijski",size:"średni",coat:"#68717b",secondary:"#fff",ear:"flop",pattern:"aussie",cost:160},
+{name:"Pudel",size:"średni",coat:"#d8c6a9",secondary:"#fff2dc",ear:"flop",pattern:"fluff",cost:110},
+{name:"Chihuahua",size:"mały",coat:"#b9825a",secondary:"#f0d7b6",ear:"big",pattern:"blaze",cost:80},
+{name:"Owczarek niemiecki",size:"duży",coat:"#383638",secondary:"#cf8a4c",ear:"point",pattern:"shepherd",cost:130},
+{name:"Border collie",size:"średni",coat:"#292a2d",secondary:"#fff",ear:"flop",pattern:"collie",cost:150},
+{name:"Maltańczyk",size:"mały",coat:"#f1eadb",secondary:"#fff",ear:"flop",pattern:"fluff",cost:130},
+{name:"Shiba inu",size:"średni",coat:"#d98d48",secondary:"#fff0dc",ear:"point",pattern:"shiba",cost:120}
 ];
 const foods=[
 {id:"junior",name:"Łapka Junior",desc:"Delikatne chrupki dla młodych piesków.",type:"Sucha karma",effect:32,cost:18,color:"#e5b85f",shape:"bag"},
@@ -44,29 +61,30 @@ let game={coins:120,inventory:{junior:3,chicken:2,beef:1,salmon:1,treat:3},dogs:
 let selected=breeds[0],installPrompt=null;
 function dogSvg(b,mood){
 const happy=mood==="happy",sad=mood==="sad",angry=mood==="angry";
-const name=b.name;
-let ears="",head="",mark="",muzzle="#f5e8d5",detail="";
-if(name==="Corgi"||name==="Shiba inu"||name==="Chihuahua"||name==="Owczarek niemiecki"){
- ears='<path d="M66 79Q42 36 48 8Q51 -1 61 10L94 57M136 57L169 10Q179 -1 182 8Q188 38 164 79" fill="'+b.coat+'" stroke="#302a25" stroke-width="5" stroke-linejoin="round"/><path d="M59 49L55 18L78 54M151 54L175 18L169 49" fill="#d99a83" stroke="#302a25" stroke-width="2"/>';
+const coat=b.coat||"#c78d59",light=b.secondary||"#f5ead9",ear=b.ear||"flop",p=b.pattern||"blaze";
+let ears="";
+if(ear==="point"||ear==="big"||ear==="bat"){
+ const spread=ear==="bat";
+ ears='<path d="'+(spread?'M67 83Q22 73 35 9Q39 -3 51 9L103 64M127 64L179 9Q191 -3 195 9Q208 73 163 83':'M68 79Q42 36 48 8Q51 -1 61 10L96 67M134 67L169 10Q179 -1 182 8Q188 38 162 79')+'" fill="'+coat+'" stroke="#302a25" stroke-width="5" stroke-linejoin="round"/><path d="M53 48L52 17L78 59M157 59L183 17L177 48" fill="'+(ear==="bat"?"#b98d83":"#d99a83")+'" stroke="#302a25" stroke-width="2"/>';
 }else{
- ears='<path d="M68 65Q25 23 25 79Q25 124 73 120Q88 105 85 80M162 65Q205 23 205 79Q205 124 157 120Q142 105 145 80" fill="'+b.coat+'" stroke="#302a25" stroke-width="5" stroke-linejoin="round"/>';
+ ears='<path d="M69 66Q20 21 24 83Q25 132 76 126Q91 106 85 77M161 66Q210 21 206 83Q205 132 154 126Q139 106 145 77" fill="'+coat+'" stroke="#302a25" stroke-width="5" stroke-linejoin="round"/>';
+ if(ear==="long") ears=ears.replaceAll('Q20 21 24 83Q25 132 76 126','Q5 24 22 91Q26 151 78 132').replaceAll('Q210 21 206 83Q205 132 154 126','Q225 24 208 91Q204 151 152 132');
 }
-if(name==="Pudel"){
- head='<path d="M52 93Q39 65 62 52Q61 25 88 34Q102 17 117 34Q139 16 151 39Q180 34 174 65Q196 84 177 111Q190 145 158 158Q139 183 115 169Q88 183 72 159Q39 157 50 127Q35 111 52 93Z"';
- detail='<g fill="#f3e7d4" stroke="#302a25" stroke-width="2"><circle cx="62" cy="72" r="13"/><circle cx="87" cy="48" r="13"/><circle cx="116" cy="43" r="14"/><circle cx="146" cy="51" r="14"/><circle cx="170" cy="78" r="13"/><circle cx="52" cy="111" r="12"/><circle cx="177" cy="117" r="12"/></g>';
-}else{
- head='<path d="M115 35Q157 28 177 65Q197 105 177 143Q158 174 115 174Q72 174 53 143Q33 105 53 65Q73 28 115 35Z"';
-}
-if(name==="Corgi"){mark='<path d="M115 38Q96 48 99 83Q103 101 115 111Q127 101 131 83Q134 48 115 38Z" fill="#fff1df"/><path d="M58 103Q70 83 91 89" stroke="#fff1df" stroke-width="9" fill="none"/><path d="M139 89Q160 83 172 103" stroke="#fff1df" stroke-width="9" fill="none"/>';}
-if(name==="Shiba inu"){mark='<path d="M115 38Q95 59 100 91Q106 112 115 116Q124 112 130 91Q135 59 115 38Z" fill="#fff0dc"/><path d="M57 115Q73 91 91 104M139 104Q157 91 173 115" stroke="#fff0dc" stroke-width="13" fill="none"/>';}
-if(name==="Owczarek niemiecki"){mark='<path d="M49 73Q76 40 104 61L115 91L126 61Q154 40 181 73L163 105Q143 91 115 105Q87 91 67 105Z" fill="#302a25"/><path d="M88 115Q115 93 142 115L153 148Q115 174 77 148Z" fill="#d99a5c"/>';}
-if(name==="Labrador"||name==="Golden retriever"){mark='<path d="M115 45Q96 61 99 91Q103 113 115 119Q127 113 131 91Q134 61 115 45Z" fill="#f4e3c9"/><path d="M64 118Q77 103 91 113M139 113Q153 103 166 118" stroke="#f4e3c9" stroke-width="10" fill="none"/>';}
-if(name==="Chihuahua"){mark='<path d="M115 43Q101 54 103 84Q107 102 115 108Q123 102 127 84Q129 54 115 43Z" fill="#f0d7b6"/><path d="M57 111Q75 93 91 107M139 107Q155 93 173 111" stroke="#f0d7b6" stroke-width="8" fill="none"/>';}
-if(name==="Kundelek"){mark='<path d="M115 38Q95 59 100 90Q105 110 115 116Q125 110 130 90Q135 59 115 38Z" fill="#f3e5d2"/><ellipse cx="76" cy="91" rx="18" ry="25" fill="#fff0dc"/>';}
-if(name==="Pudel") muzzle="#f5e8d5";
+let head='M115 35Q157 28 177 65Q197 105 177 143Q158 174 115 174Q72 174 53 143Q33 105 53 65Q73 28 115 35Z';
+if(p==="fluff") head='M115 27Q132 14 145 34Q168 22 176 49Q201 55 187 83Q205 105 185 124Q191 151 163 157Q148 184 125 169Q104 188 85 169Q55 180 53 153Q29 137 47 112Q28 89 48 68Q42 42 73 42Q88 18 115 27Z';
+let markings="";
+if(["blaze","corgi","shiba","husky","collie"].includes(p)) markings+='<path d="M115 39Q95 59 100 91Q105 111 115 117Q125 111 130 91Q135 59 115 39Z" fill="'+light+'"/>';
+if(p==="patch"||p==="beagle") markings+='<ellipse cx="76" cy="91" rx="18" ry="25" fill="'+light+'"/><path d="M151 119Q164 101 179 116" stroke="'+light+'" stroke-width="12" fill="none"/>';
+if(p==="mask"||p==="pug") markings+='<path d="M55 91Q70 63 94 83L115 103L136 83Q160 63 175 91L161 132Q140 147 115 132Q90 147 69 132Z" fill="'+(p==="pug"?"#51413a":"#333438")+'"/>';
+if(p==="doberman"||p==="shepherd") markings+='<path d="M57 83Q77 68 94 87L88 105L63 107ZM173 83Q153 68 136 87L142 105L167 107Z" fill="'+light+'"/><path d="M85 133Q115 119 145 133L137 159Q115 171 93 159Z" fill="'+light+'"/>';
+if(p==="husky") markings+='<path d="M55 86Q77 68 96 87L89 111L66 116ZM175 86Q153 68 134 87L141 111L164 116Z" fill="#525b68"/><path d="M115 39Q94 64 101 106L115 119L129 106Q136 64 115 39Z" fill="#fff"/>';
+if(p==="aussie") markings+='<path d="M55 72Q77 57 94 78L88 105L62 108Z" fill="#33363a"/><path d="M147 119Q164 100 178 117" stroke="#bd8659" stroke-width="13" fill="none"/>';
+if(p==="collie") markings+='<path d="M115 39Q95 58 100 91Q105 112 115 117Q125 112 130 91Q135 58 115 39Z" fill="#fff"/><path d="M55 115Q72 93 91 108M139 108Q158 93 175 115" stroke="#fff" stroke-width="11" fill="none"/>';
+let muzzle=p==="pug"?"#a98b78":(p==="husky"||p==="collie"||p==="aussie"?"#fff0df":"#f5e8d5");
 const eyes=angry?'<path d="M72 91l22 7m64-7l-22 7" stroke="#302a25" stroke-width="6" stroke-linecap="round"/><circle cx="84" cy="101" r="5"/><circle cx="146" cy="101" r="5"/>':sad?'<path d="M73 100q11-13 22 0m40 0q11-13 22 0" fill="none" stroke="#302a25" stroke-width="5" stroke-linecap="round"/>':'<ellipse cx="84" cy="96" rx="8" ry="10" fill="#302a25"/><ellipse cx="146" cy="96" rx="8" ry="10" fill="#302a25"/><circle cx="86" cy="93" r="2.5" fill="#fff"/><circle cx="148" cy="93" r="2.5" fill="#fff"/>';
-const mouth=happy?'<path d="M91 125Q115 153 139 125Q135 155 115 157Q95 155 91 125Z" fill="#302a25"/><path d="M105 145Q115 164 125 145" fill="#ed8589"/>':sad?'<path d="M98 143Q115 124 132 143" fill="none" stroke="#302a25" stroke-width="5" stroke-linecap="round"/>':'<path d="M99 141Q115 132 131 141" fill="none" stroke="#302a25" stroke-width="5" stroke-linecap="round"/>';
-return '<svg viewBox="0 0 230 190" xmlns="http://www.w3.org/2000/svg" aria-label="'+name+'"><ellipse cx="115" cy="180" rx="75" ry="7" fill="#6d8d59" opacity=".18"/>'+ears+'<g>'+head+' fill="'+b.coat+'" stroke="#302a25" stroke-width="5" stroke-linejoin="round"/>'+detail+mark+'<path d="M73 118Q81 107 99 115Q115 126 131 115Q149 107 157 118Q151 157 115 162Q79 157 73 118Z" fill="'+muzzle+'" stroke="#302a25" stroke-width="3"/>'+eyes+'<ellipse cx="115" cy="119" rx="15" ry="11" fill="#302a25"/><ellipse cx="110" cy="115" rx="4" ry="2.5" fill="#fff" opacity=".7"/>'+mouth+'<path d="M84 135q-8 5-12 0m86 0q8 5 12 0" stroke="#c98e75" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>';
+const mouth=happy?'<path d="M91 125Q115 153 139 125Q135 155 115 157Q95 155 91 125Z" fill="#302a25"/><path d="M105 145Q115 164 125 145" fill="#ed8589"/>':'<path d="M98 143Q115 132 132 143" fill="none" stroke="#302a25" stroke-width="5" stroke-linecap="round"/>';
+const wrinkles=p==="pug"||p==="boxer"?'<path d="M91 108q24 8 48 0M94 115q21 7 42 0" stroke="#76645a" stroke-width="3" fill="none" stroke-linecap="round"/>':"";
+return '<svg viewBox="0 0 230 190" xmlns="http://www.w3.org/2000/svg" aria-label="'+b.name+'"><ellipse cx="115" cy="180" rx="75" ry="7" fill="#6d8d59" opacity=".18"/>'+ears+'<path d="'+head+'" fill="'+coat+'" stroke="#302a25" stroke-width="5" stroke-linejoin="round"/>'+markings+'<path d="M73 118Q81 107 99 115Q115 126 131 115Q149 107 157 118Q151 157 115 162Q79 157 73 118Z" fill="'+muzzle+'" stroke="#302a25" stroke-width="3"/>'+wrinkles+eyes+'<ellipse cx="115" cy="119" rx="15" ry="11" fill="#302a25"/><ellipse cx="110" cy="115" rx="4" ry="2.5" fill="#fff" opacity=".7"/>'+mouth+'<path d="M84 135q-8 5-12 0m86 0q8 5 12 0" stroke="#c98e75" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
 }
 function foodSvg(f){return '<svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg"><ellipse cx="70" cy="100" rx="43" ry="6" fill="#302a25" opacity=".12"/>'+(f.shape==="can"?'<rect x="34" y="16" width="72" height="76" rx="12" fill="'+f.color+'" stroke="#302a25" stroke-width="4"/><ellipse cx="70" cy="18" rx="36" ry="8" fill="#eee2cf" stroke="#302a25" stroke-width="4"/><path d="M38 43h64" stroke="#fff4dd" stroke-width="5"/><circle cx="70" cy="63" r="18" fill="#fff1d8" stroke="#302a25" stroke-width="3"/>':'<path d="M38 13h64l8 79H30z" fill="'+f.color+'" stroke="#302a25" stroke-width="4" stroke-linejoin="round"/><path d="M39 13l7-8h48l8 8" fill="#f8e6bf" stroke="#302a25" stroke-width="4"/><path d="M36 40h68" stroke="#fff1d8" stroke-width="5"/><circle cx="70" cy="65" r="19" fill="#fff1d8" stroke="#302a25" stroke-width="3"/>')+'<path d="M60 66q10-14 20 0m-16 8q6 6 12 0" fill="none" stroke="#302a25" stroke-width="3" stroke-linecap="round"/><circle cx="53" cy="57" r="3" fill="#302a25"/><circle cx="87" cy="57" r="3" fill="#302a25"/></svg>'}
 function current(){return game.dogs.find(d=>d.id===game.active)||game.dogs[0]}
