@@ -1,4 +1,4 @@
-const CACHE="dogcare-v15";
+const CACHE="dogcare-v16";
 const FILES=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
